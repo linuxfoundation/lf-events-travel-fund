@@ -1,6 +1,8 @@
 ---
 title: Which airfare costs does the Travel Fund reimburse?
 description: Travel Fund airfare rules, the airfare documents to provide, and the airfare charges that are not reimbursed.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

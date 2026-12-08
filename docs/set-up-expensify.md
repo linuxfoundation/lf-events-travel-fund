@@ -1,6 +1,8 @@
 ---
 title: How do I set up Expensify for Travel Fund reimbursement?
 description: Set up Expensify with your Travel Fund acceptance email and select the Travel Fund Policy before you submit expenses.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

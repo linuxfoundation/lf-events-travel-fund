@@ -1,6 +1,8 @@
 ---
 title: How long does Travel Fund reimbursement take?
 description: Travel Fund reimbursement is paid within 45 business days after your final expense report is submitted and approved.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

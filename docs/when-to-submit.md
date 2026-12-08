@@ -1,6 +1,8 @@
 ---
 title: When do I submit my Travel Fund expense report?
 description: Submit your Travel Fund expense report after the event, with final receipts, within 45 days of completion of travel.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

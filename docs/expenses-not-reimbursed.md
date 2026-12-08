@@ -1,6 +1,8 @@
 ---
 title: Which other expenses does the Travel Fund not reimburse?
 description: Miscellaneous expenses the Travel Fund does not reimburse, including visa fees, rental cars, bank fees and meals.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

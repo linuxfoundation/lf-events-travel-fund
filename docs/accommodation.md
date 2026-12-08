@@ -1,6 +1,8 @@
 ---
 title: Which accommodation costs does the Travel Fund reimburse?
 description: Travel Fund accommodation rules, the nights that are eligible, and the hotel charges that are not reimbursed.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

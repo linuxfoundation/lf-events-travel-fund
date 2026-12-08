@@ -1,6 +1,8 @@
 ---
 title: Which ground transportation costs does the Travel Fund reimburse?
 description: Travel Fund ground transportation rules, covering airport transfers and the ground transportation charges not reimbursed.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

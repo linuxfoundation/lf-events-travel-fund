@@ -1,6 +1,8 @@
 ---
 title: How do I get my Travel Fund reimbursement paid if I am outside the U.S.?
 description: International Travel Fund recipients are paid by wire transfer and add a wire transfer form to their Expensify report.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

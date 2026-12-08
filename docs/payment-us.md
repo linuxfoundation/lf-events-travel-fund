@@ -1,6 +1,8 @@
 ---
 title: How do I get my Travel Fund reimbursement paid if I am in the U.S.?
 description: U.S. Travel Fund recipients add U.S. bank details in Expensify to receive their Travel Fund reimbursement.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

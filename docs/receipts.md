@@ -1,6 +1,8 @@
 ---
 title: What receipts do I need for Travel Fund reimbursement?
 description: Receipt rules for Travel Fund reimbursement, including dates, amounts, refundable travel and currency conversion rates.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

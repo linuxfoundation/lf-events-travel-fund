@@ -1,6 +1,8 @@
 ---
 title: What counts as a Travel Fund policy violation?
 description: The four Travel Fund policy violations, and the permanent ban from Travel Fund support that follows a violation.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview

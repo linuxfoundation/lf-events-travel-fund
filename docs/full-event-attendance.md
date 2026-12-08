@@ -1,6 +1,8 @@
 ---
 title: Do I need to attend the full event to get Travel Fund reimbursement?
 description: Travel Fund reimbursement requires full event attendance, and some recipients must show proof of attendance.
+public_url: https://events.linuxfoundation.org/travel-fund-policies/
+published: true
 ---
 
 ## Overview
