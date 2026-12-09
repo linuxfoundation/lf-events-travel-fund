@@ -7,7 +7,7 @@ published: true
 
 ## Overview
 
-The Travel Fund reimburses ground transportation to and from the airport, up to a total of four ways. Rides between your accommodation and the event are not reimbursed.
+The Travel Fund reimburses ground transportation to and from the airport, up to a total of four ways. Rides between your accommodation and the event are not reimbursed. Your Travel Fund acceptance email states exactly what your approval includes.
 
 ## Why the ground transportation rules matter
 
@@ -15,7 +15,7 @@ Only airport transfers count as eligible ground transportation. Daily rides to t
 
 ## Eligible ground transportation
 
-Bus, Train, Taxi, and ride shares to/from the airport (a total of 4 ways) are eligible for reimbursement.
+Bus, Train, Taxi, and ride shares to/from the airport (a total of 4 ways) are eligible for reimbursement. Please refer to your acceptance email regarding exactly what your travel fund approval includes.
 
 ## Ground transportation charges the Travel Fund does not reimburse
 
