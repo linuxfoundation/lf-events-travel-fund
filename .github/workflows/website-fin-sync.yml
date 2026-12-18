@@ -132,8 +132,8 @@ jobs:
             For each changed slug, update the markdown articles in its `docs_dir` so they match the current page:
             - One question per article. The title is the question, phrased the way an attendee would ask it.
             - Every file starts with YAML frontmatter holding `title` and `description` (140 characters or fewer).
-              Keep any other frontmatter keys already in a file unchanged. Don't add `public_url` or `published`:
-              a later step sets them.
+              Keep any other frontmatter keys already in a file unchanged. Never add, change or remove `public_url`
+              or `published`: a later step handles them.
             - Keep policy and legal wording verbatim: deadlines, eligibility, limits, amounts. Restructure, don't
               paraphrase. Changing ALL CAPS emphasis to bold lowercase is allowed.
             - Only change articles whose source content changed. Add an article for a new question and delete an
@@ -178,7 +178,7 @@ jobs:
             cp "$ai/.ai-input/summary.md" .ai-input/summary.md
           fi
 
-      - name: Set public_url and published on every article
+      - name: Keep public_url and published as a person set them
         if: steps.gate.outputs.run == 'true'
         run: python3 scripts/ensure-frontmatter.py sources.json "$RUNNER_TEMP/changed.txt" .ai-input/summary.md
 

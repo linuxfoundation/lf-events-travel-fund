@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 # Copyright The Linux Foundation and each contributor to LFX.
 # SPDX-License-Identifier: MIT
-"""Sets public_url and published on every article of each changed source.
+"""Keeps public_url and published as a person set them, after the AI rewrite.
 
-Intercom's GitHub sync reads these two keys: public_url is the page Fin cites,
-published: true makes the article available. The AI step may drop or change them,
-so this step sets them itself. public_url always follows sources.json. published is
-a person's decision: an article that already exists keeps the value it has in the
-last commit (HEAD), whatever the AI wrote; only a new article gets published: true.
-Other frontmatter keys are kept as they are.
+Intercom's GitHub sync reads these two keys: public_url is the page Fin cites
+(without it Fin cites no source), published makes the article available. They are
+a person's decision, so the AI never sets them:
 
-An article it can't fix (no frontmatter) is listed in the pull request summary for a
-person to fix; the run carries on, so the website change still reaches review.
+- An article that already exists keeps both keys exactly as they are in the last
+  commit (HEAD), including having no key at all. Whatever the AI added, changed or
+  dropped is put back.
+- A new article gets public_url from sources.json if it has none, so Fin can cite the
+  page. It never gets published: a reviewer adds it when they want the article live.
+
+New articles and anything a person should check are listed in the pull request
+summary. An article without frontmatter is listed too; the run carries on.
 
 Usage: ensure-frontmatter.py <sources.json> <changed.txt> [summary.md]
 """
@@ -20,60 +23,68 @@ import pathlib
 import subprocess
 import sys
 
+KEYS = ("public_url", "published")
 
 
-def published_line(lines: list[str]) -> str | None:
-    """The `published:` line of a frontmatter block, or None."""
+def split(text: str) -> tuple[list[str], list[str]] | None:
+    """(frontmatter lines, rest of the file) or None if there is no closed frontmatter."""
+    lines = text.split("\n")
     if not lines or lines[0].strip() != "---":
         return None
-    for line in lines[1:]:
-        if line.strip() == "---":
-            return None
-        if line.split(":", 1)[0].strip() == "published":
-            return line
-    return None
-
-
-def committed_published(path: pathlib.Path) -> str | None:
-    """The `published:` line of this article in HEAD, or None if it's new or had none."""
-    shown = subprocess.run(["git", "show", f"HEAD:{path.as_posix()}"], capture_output=True, text=True)
-    return published_line(shown.stdout.split("\n")) if shown.returncode == 0 else None
-
-
-def fix(path: pathlib.Path, page_url: str) -> str | None:
-    """Returns None when the file is fine, or a problem for a person to fix."""
-    text = path.read_text(encoding="utf-8")
-    lines = text.split("\n")
-    if lines[0].strip() != "---":
-        return "no frontmatter"
     end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
     if end is None:
-        return "frontmatter is not closed"
-    keys = [l.split(":", 1)[0].strip() for l in lines[1:end]]
-    published = committed_published(path) or "published: true"
-    head = [l for l, k in zip(lines[1:end], keys) if k not in ("public_url", "published")]
-    head += [f"public_url: {page_url}", published]
-    new = "\n".join([lines[0], *head, *lines[end:]])
+        return None
+    return lines[1:end], lines[end:]
+
+
+def key_of(line: str) -> str:
+    return line.split(":", 1)[0].strip()
+
+
+def committed(path: pathlib.Path) -> list[str] | None:
+    """The article's frontmatter lines in HEAD, [] if it had none, None if it's new."""
+    shown = subprocess.run(["git", "show", f"HEAD:{path.as_posix()}"], capture_output=True, text=True)
+    if shown.returncode != 0:
+        return None
+    parts = split(shown.stdout)
+    return parts[0] if parts else []
+
+
+def fix(path: pathlib.Path, page_url: str, notes: list[str]) -> None:
+    text = path.read_text(encoding="utf-8")
+    parts = split(text)
+    if parts is None:
+        notes.append(f"- `{path}`: no frontmatter. Add `title` and `description` by hand.")
+        return
+    head, rest = parts
+    old = committed(path)
+    body = [l for l in head if key_of(l) not in KEYS]
+    if old is not None:
+        # Existing article: exactly the committed public_url and published lines, or none.
+        body += [l for l in old if key_of(l) in KEYS]
+    else:
+        url = next((l for l in head if key_of(l) == "public_url"), None)
+        body.append(url or f"public_url: {page_url}")
+        notes.append(f"- `{path}` is new. It has no `published` key: add `published: true` when it should go live.")
+    new = "\n".join(["---", *body, *rest])
     if new != text:
         path.write_text(new, encoding="utf-8")
         print(f"fixed: {path}")
-    return None
 
 
 def main() -> int:
     sources = {s["slug"]: s for s in json.loads(pathlib.Path(sys.argv[1]).read_text())}
     changed = [l.strip() for l in pathlib.Path(sys.argv[2]).read_text().splitlines() if l.strip()]
-    problems = []
+    notes: list[str] = []
     for slug in changed:
         src = sources[slug]
         for md in sorted(pathlib.Path(src["docs_dir"]).glob("*.md")):
-            problem = fix(md, src["page_url"])
-            if problem:
-                print(f"::warning file={md}::{problem}")
-                problems.append(f"- `{md}`: {problem}. Add `title`, `description`, `public_url` and `published` by hand.")
-    if problems and len(sys.argv) > 3:
+            fix(md, src["page_url"], notes)
+    for n in notes:
+        print(n)
+    if notes and len(sys.argv) > 3:
         with open(sys.argv[3], "a", encoding="utf-8") as out:
-            out.write("\n\n## Frontmatter to fix by hand\n\n" + "\n".join(problems) + "\n")
+            out.write("\n\n## Frontmatter for the reviewer\n\n" + "\n".join(notes) + "\n")
     return 0
 
 

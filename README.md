@@ -16,7 +16,7 @@ rewrites the affected articles in `docs/` and a bot opens a pull request for a p
 | `snapshots/<slug>.snapshot`, `snapshots/<slug>.modified` | The last copy of each page (its HTML) and its WordPress `modified` date, as of the last merge |
 | `docs/` | The Fin articles, one question per file. The only folder Intercom syncs |
 | `scripts/check-sources.sh` | Asks WordPress for each watched page and compares it with `snapshots/` |
-| `scripts/ensure-frontmatter.py` | Sets `public_url` on every article. Keeps each existing article's `published` value from `main`; new articles get `published: true` |
+| `scripts/ensure-frontmatter.py` | Keeps `public_url` and `published` exactly as they are on `main` (the AI can't add, change or drop them). A new article gets `public_url` if it has none, never `published` |
 | `.github/workflows/website-fin-sync.yml` | The weekly run: Mondays 06:00 UTC, or by hand from the Actions tab (with a `force` option) |
 
 ### How a run works
@@ -26,7 +26,8 @@ rewrites the affected articles in `docs/` and a bot opens a pull request for a p
 2. Nothing changed: the run stops in about 20 seconds, with no AI.
 3. Something changed: Copilot CLI (Claude Sonnet 5.5, billed to the org's Copilot) compares the old and new copy and
    rewrites only the affected articles to the Fin content standard in `linuxfoundation/lfx-skills`. Then
-   `ensure-frontmatter.py` sets `public_url` and `published`.
+   `ensure-frontmatter.py` puts `public_url` and `published` back as they are on `main`. New articles get the page's
+   `public_url` but no `published`: the pull request lists them, and a reviewer adds `published: true` to put one live.
 4. A second job opens one pull request from branch `website-fin-sync/update`, as the `lf-travel-fund-docs-sync`
    GitHub App. Its description lists what changed on the page, every article touched, and anything that needs a
    person's decision. If nobody merges it, the next run updates the same pull request, unless a person has added
@@ -44,7 +45,7 @@ manual update.
 | `slug` | Short name, used for the snapshot files | `travel-fund-policies` |
 | `api` | The page's WordPress API address (page ID) | `https://events.linuxfoundation.org/wp-json/wp/v2/pages/131818` |
 | `page_url` | The public page. Becomes `public_url`, the link Fin cites | `https://events.linuxfoundation.org/travel-fund-policies/` |
-| `docs_dir` | Folder for its articles. One page per folder: every article in it gets that page's `public_url` | `docs` (fine while there's one page) |
+| `docs_dir` | Folder for its articles. One page per folder: a new article in it gets that page's `public_url` | `docs` (fine while there's one page) |
 | `audience` | Note only. The Fin audience is set in Intercom, not here | `LF Events - Travel Fund` |
 
 **To add a page:** add one entry through a pull request, with its own `docs_dir` (for example
