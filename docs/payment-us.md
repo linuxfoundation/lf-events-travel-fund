@@ -17,7 +17,7 @@ The Travel Fund pays U.S. individuals and international (non-U.S.) individuals i
 
 1. Set up Expensify and select the **Travel Fund Policy**.
 2. Add your U.S. bank details directly to Expensify.
-3. Follow the expense report instructions at [docs.linuxfoundation.org](https://docs.linuxfoundation.org/travel-funding-reimbursement/-M8uloQrson6hoLK6D51/).
+3. Follow the expense report instructions at [wire transfer bank details PDF](https://app.lfx.dev/files/travel-funding/wire-transfer-bank-details.pdf).
 
 ## Result
 

@@ -39,6 +39,11 @@
 
 
 <ul class="wp-block-list has-icon-angle-right has-list-gap-10">
+<li>Full Event Attendance is <strong>required</strong> in order to be reimbursed. If our onsite registration system does not show you as ‘checked in’, you will be asked to provide proof of attendance in order to be reimbursed.
+<ul class="wp-block-list">
+<li>Community Event travel fund recipients must show proof of attendance (ie: picture of your badge or picture of you at the event with event signage).</li>
+</ul>
+</li>
 
 
 
@@ -227,7 +232,7 @@
 
 
 
-<p class="wp-block-paragraph">The Linux Foundation requires that U.S. individuals add their U.S. bank details directly to Expensify and international (non-U.S.) individuals receive reimbursements via wire transfer. Instructions on how to create / submit your expense report and instructions on how to submit a wire transfer form can be found here:<br><a href="https://docs.linuxfoundation.org/travel-funding-reimbursement/-M8uloQrson6hoLK6D51/" target="_blank" rel="noreferrer noopener">https://docs.linuxfoundation.org/travel-funding-reimbursement/-M8uloQrson6hoLK6D51/</a><br>Wire Transfer Forms can be submitted as a $0 expense item or as a comment on the expense reports directly.</p>
+<p class="wp-block-paragraph">The Linux Foundation requires that U.S. individuals add their U.S. bank details directly to Expensify and international (non-U.S.) individuals receive reimbursements via wire transfer. Instructions on how to create / submit your expense report and instructions on how to submit a wire transfer form can be found here:<br><a href="https://app.lfx.dev/files/travel-funding/wire-transfer-bank-details.pdf" target="_blank" rel="noopener">https://app.lfx.dev/files/travel-funding/wire-transfer-bank-details.pdf</a><br>Wire Transfer Forms can be submitted as a $0 expense item or as a comment on the expense reports directly.</p>
 
 
 
@@ -256,7 +261,7 @@
 
 
 
-<li>Expense reports and receipts must be submitted within <strong>30 days of completion of travel</strong>.&nbsp; If we do not receive your receipts within 45 days of the completion of the event, we will not be able to reimburse you. You will be reimbursed within 45 business days after your final expense report has been submitted and approved.</li>
+<li>Expense reports and receipts must be submitted within <strong>45 days of completion of travel</strong>.&nbsp; If we do not receive your receipts within 45 days of the completion of the event, we will not be able to reimburse you. You will be reimbursed within 45 business days after your final expense report has been submitted and approved.</li>
 
 
 

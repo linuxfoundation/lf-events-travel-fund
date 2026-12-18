@@ -16,7 +16,7 @@ Without a wire transfer form, the Travel Fund can't pay an international (non-U.
 ## How to submit your wire transfer form
 
 1. Set up Expensify and select the **Travel Fund Policy**.
-2. Get the wire transfer form and instructions at [docs.linuxfoundation.org](https://docs.linuxfoundation.org/travel-funding-reimbursement/-M8uloQrson6hoLK6D51/).
+2. Get the wire transfer form and instructions at [wire transfer bank details PDF](https://app.lfx.dev/files/travel-funding/wire-transfer-bank-details.pdf).
 3. Submit the wire transfer form as a $0 expense item or as a comment on the expense report directly.
 
 ## Result
