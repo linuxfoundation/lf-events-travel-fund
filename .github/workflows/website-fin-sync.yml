@@ -49,6 +49,7 @@ jobs:
       copilot-requests: write
     outputs:
       changed: ${{ steps.gate.outputs.run }}
+      sync_head: ${{ steps.gate.outputs.head }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,6 +71,9 @@ jobs:
         run: |
           if [[ "$CHANGED" != "true" ]]; then echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           branch=website-fin-sync/update
+          # The sync branch as it is now. The PR job checks it again just before pushing.
+          if ! head=$(gh api "repos/$REPO/git/ref/heads/$branch" --jq .object.sha 2>/dev/null); then head=none; fi
+          echo "head=$head" >> "$GITHUB_OUTPUT"
           open=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$branch" --jq length)
           if [[ "$open" != "0" ]]; then
             # Commits on the PR branch not made by a bot account: a person's edits.
@@ -214,6 +218,18 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Stop if the sync branch changed since the rewrite started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EXPECTED: ${{ needs.rewrite.outputs.sync_head }}
+        run: |
+          if ! now=$(gh api "repos/$REPO/git/ref/heads/website-fin-sync/update" --jq .object.sha 2>/dev/null); then now=none; fi
+          if [[ "$now" != "$EXPECTED" ]]; then
+            echo "::warning::The sync branch changed during this run ($EXPECTED -> $now), probably a person's edit. Not pushing over it. The next run will check again."
+            exit 1
+          fi
+
       - name: Get a token from the PR bot (GitHub App)
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0

@@ -16,7 +16,7 @@ rewrites the affected articles in `docs/` and a bot opens a pull request for a p
 | `snapshots/<slug>.snapshot`, `snapshots/<slug>.modified` | The last copy of each page (its HTML) and its WordPress `modified` date, as of the last merge |
 | `docs/` | The Fin articles, one question per file. The only folder Intercom syncs |
 | `scripts/check-sources.sh` | Asks WordPress for each watched page and compares it with `snapshots/` |
-| `scripts/ensure-frontmatter.py` | Sets `public_url` on every article, and `published: true` where it's missing |
+| `scripts/ensure-frontmatter.py` | Sets `public_url` on every article. Keeps each existing article's `published` value from `main`; new articles get `published: true` |
 | `.github/workflows/website-fin-sync.yml` | The weekly run: Mondays 06:00 UTC, or by hand from the Actions tab (with a `force` option) |
 
 ### How a run works
