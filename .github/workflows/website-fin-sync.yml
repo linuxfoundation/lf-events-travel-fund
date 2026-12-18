@@ -199,9 +199,11 @@ jobs:
           path: ${{ runner.temp }}/result
 
       - name: Apply the result (docs/ and snapshots/ only)
+        # --checksum: a new .modified date has the same size as the old one and can share its
+        # timestamp, so rsync's default size+time check would skip it.
         run: |
-          rsync -a --delete "$RUNNER_TEMP/result/docs/" docs/
-          rsync -a --delete "$RUNNER_TEMP/result/snapshots/" snapshots/
+          rsync -a --checksum --delete "$RUNNER_TEMP/result/docs/" docs/
+          rsync -a --checksum --delete "$RUNNER_TEMP/result/snapshots/" snapshots/
 
       - name: Open or update the pull request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
