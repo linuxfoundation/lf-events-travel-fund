@@ -9,7 +9,10 @@ name: Website to Fin sync
 # - Job "rewrite" reads untrusted web content and runs the AI step through GitHub Copilot CLI. Its
 #   GitHub token can read the repo and make Copilot requests, nothing else, and is not left in
 #   .git/config. The model sees file tools only (view, create, edit, grep, glob): no shell, no web,
-#   no GitHub MCP server.
+#   no GitHub MCP server. It works in a separate folder holding copies of the articles, snapshots
+#   and its inputs: no .git, no scripts. Only article .md files and the summary are copied back.
+# - If a person has added commits to the open sync pull request, the run pauses instead of
+#   rebuilding the branch over their edits.
 # - Job "open-pr" writes through a GitHub App token (contents + pull requests only). It makes no
 #   Copilot requests and runs no AI; it only copies docs/ and snapshots/ from the first job and opens a pull
 #   request. An App token, unlike GITHUB_TOKEN, starts the repo's pull_request checks, and the commit
@@ -39,12 +42,13 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      pull-requests: read # to see whether a person has edited the open sync PR
       # Copilot CLI uses this job's token. In an org-owned repo usage is billed to the org
       # (org policy "Allow use of Copilot CLI billed to the organization"); in a personal repo,
       # to the owner's Copilot seat.
       copilot-requests: write
     outputs:
-      changed: ${{ steps.check.outputs.changed }}
+      changed: ${{ steps.gate.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,29 +60,54 @@ jobs:
           FORCE: ${{ inputs.force || 'false' }}
         run: scripts/check-sources.sh
 
-      - name: Fetch the Fin content standard (pinned)
-        if: steps.check.outputs.changed == 'true'
+      - name: Pause if a person has edited the open sync pull request
+        id: gate
+        env:
+          CHANGED: ${{ steps.check.outputs.changed }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
         run: |
-          mkdir -p .ai-input
-          cp "$RUNNER_TEMP/changed.txt" .ai-input/
-          curl -fsS -o .ai-input/kb-content-standards.md \
+          if [[ "$CHANGED" != "true" ]]; then echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          branch=website-fin-sync/update
+          open=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$branch" --jq length)
+          if [[ "$open" != "0" ]]; then
+            # Commits on the PR branch not made by a bot account: a person's edits.
+            human=$(gh api "repos/$REPO/compare/$BASE...$branch" --jq '[.commits[] | select(.author.type != "Bot")] | length')
+            if [[ "$human" != "0" ]]; then
+              echo "::warning::The website changed, but the open sync pull request has $human commit(s) by a person. Not rebuilding it over their edits. Merge or close that pull request to resume."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare a separate folder for Copilot (no .git, no scripts)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          ai="$RUNNER_TEMP/ai"
+          mkdir -p "$ai/.ai-input"
+          cp -r docs snapshots sources.json "$ai/"
+          cp "$RUNNER_TEMP/changed.txt" "$ai/.ai-input/"
+          curl -fsS -o "$ai/.ai-input/kb-content-standards.md" \
             https://raw.githubusercontent.com/linuxfoundation/lfx-skills/be7ab2ebcfda4a8056e623406ae4b845c2223a53/skills/lfx-intercom/references/kb-content-standards.md
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.check.outputs.changed == 'true'
+        if: steps.gate.outputs.run == 'true'
         with:
           node-version: 24
 
       - name: Install Copilot CLI (pinned)
-        if: steps.check.outputs.changed == 'true'
+        if: steps.gate.outputs.run == 'true'
         run: npm install -g --no-fund --no-audit @github/copilot@1.0.125
 
       - name: Rewrite changed pages into Fin articles
         id: ai
-        if: steps.check.outputs.changed == 'true'
+        if: steps.gate.outputs.run == 'true'
         # A failed run still opens the PR with the website change, for a person to finish.
         continue-on-error: true
         timeout-minutes: 15
+        working-directory: ${{ runner.temp }}/ai
         env:
           GITHUB_TOKEN: ${{ github.token }}
           COPILOT_AUTO_UPDATE: "false"
@@ -133,18 +162,24 @@ jobs:
             --no-auto-update \
             -s
 
-      - name: Keep changes inside docs/ and snapshots/
-        if: steps.check.outputs.changed == 'true'
+      - name: Copy back only the articles and the summary
+        if: steps.gate.outputs.run == 'true'
+        # Regular .md files under docs/ only: no links, no other files, no file modes.
         run: |
-          { git diff --name-only | grep -vE '^(docs/|snapshots/)' || true; } | xargs -r git checkout --
-          { git ls-files --others --exclude-standard | grep -vE '^(docs/|snapshots/|\.ai-input/)' || true; } | xargs -r rm -f
+          ai="$RUNNER_TEMP/ai"
+          rsync -r --checksum --delete --prune-empty-dirs --no-links \
+            --include='*/' --include='*.md' --exclude='*' "$ai/docs/" docs/
+          mkdir -p .ai-input
+          if [[ -f "$ai/.ai-input/summary.md" && ! -L "$ai/.ai-input/summary.md" ]]; then
+            cp "$ai/.ai-input/summary.md" .ai-input/summary.md
+          fi
 
       - name: Set public_url and published on every article
-        if: steps.check.outputs.changed == 'true'
+        if: steps.gate.outputs.run == 'true'
         run: python3 scripts/ensure-frontmatter.py sources.json "$RUNNER_TEMP/changed.txt" .ai-input/summary.md
 
       - name: Write the pull request summary
-        if: steps.check.outputs.changed == 'true'
+        if: steps.gate.outputs.run == 'true'
         env:
           AI_OUTCOME: ${{ steps.ai.outcome }}
         run: |
@@ -164,7 +199,7 @@ jobs:
           cp -r docs snapshots "$out/"
 
       - name: Hand the result to the PR job
-        if: steps.check.outputs.changed == 'true'
+        if: steps.gate.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rewrite-result

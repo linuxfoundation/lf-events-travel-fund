@@ -29,7 +29,9 @@ rewrites the affected articles in `docs/` and a bot opens a pull request for a p
    `ensure-frontmatter.py` sets `public_url` and `published`.
 4. A second job opens one pull request from branch `website-fin-sync/update`, as the `lf-travel-fund-docs-sync`
    GitHub App. Its description lists what changed on the page, every article touched, and anything that needs a
-   person's decision. If nobody merges it, the next run updates the same pull request.
+   person's decision. If nobody merges it, the next run updates the same pull request, unless a person has added
+   commits to it: then runs pause (with a warning in the run log) until that pull request is merged or closed, so
+   their edits are never overwritten.
 5. A person reviews, edits if needed, and merges. Snapshots only move forward on merge.
 
 If the Copilot step fails, the pull request still opens with the website change and a note that the articles need a
@@ -61,6 +63,8 @@ set both in Intercom after the merge.
 - Runs only on its schedule or by hand. No comment, `pull_request_target` or fork-PR triggers.
 - The job that reads web content and runs Copilot has a read-only GitHub token (not saved to `.git/config`) that can
   also make Copilot requests. It holds no other credential.
-- Copilot gets file tools only: no shell, no web, no GitHub MCP server.
+- Copilot gets file tools only: no shell, no web, no GitHub MCP server. It works in a separate folder with copies
+  of the articles, snapshots and its inputs, with no `.git` and no scripts. Only article `.md` files and the
+  summary are copied back.
 - The job that pushes and opens the pull request holds the App token, makes no Copilot requests and runs no AI.
 - No `${{ }}` expressions inside `run:` scripts. Actions are pinned to commit SHAs (Dependabot keeps them current).
