@@ -78,7 +78,7 @@ def main() -> int:
     notes: list[str] = []
     for slug in changed:
         src = sources[slug]
-        for md in sorted(pathlib.Path(src["docs_dir"]).glob("*.md")):
+        for md in sorted(pathlib.Path(src["docs_dir"]).rglob("*.md")):
             fix(md, src["page_url"], notes)
     for n in notes:
         print(n)
