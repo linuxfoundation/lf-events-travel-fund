@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "travel-fund-policies",
+    "api": "https://events.linuxfoundation.org/wp-json/wp/v2/pages/131818",
+    "page_url": "https://events.linuxfoundation.org/travel-fund-policies/",
+    "docs_dir": "docs",
+    "audience": "LF Events - Travel Fund (set in Intercom after sync)"
+  }
+]
